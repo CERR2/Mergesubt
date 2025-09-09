@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subtitle Merger Tool</title>
+    <style>
+        :root {
+            --primary: #4a5568;
+            --secondary: #718096;
+            --background: #f7fafc;
+            --surface: #ffffff;
+            --text: #2d3748;
+            --border: #e2e8f0;
+            --success: #48bb78;
+            --error: #f56565;
+        }
+
+        .dark-mode {
+            --primary: #cbd5e0;
+            --secondary: #a0aec0;
+            --background: #1a202c;
+            --surface: #2d3748;
+            --text: #e2e8f0;
+            --border: #4a5568;
+            --success: #68d391;
+            --error: #fc8181;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+
+        .panel-title svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            color: var(--text);
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(74, 85, 104, 0.2);
+        }
+
+        .example-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .example-btn:hover {
+            background: var(--background);
+            border-color: var(--primary);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+            border-color: var(--primary);
+        }
+
+        .result-container {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+
+        #result {
+            width: 100%;
+            height: 300px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            color: var(--text);
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            white-space: pre;
+            overflow: auto;
+        }
+
+        .download-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .instructions {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .instructions h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .instructions code {
+            background: var(--background);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .highlight {
+            background: rgba(74, 85, 104, 0.1);
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .error {
+            background: rgba(245, 101, 101, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .success {
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="theme-toggle" id="themeToggle">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M21.4,13.7C20.6,13.9,19.8,14,19,14c-5,0-9-4-9-9c0-0.8,0.1-1.6,0.3-2.4c0.1-0.3,0-0.7-0.3-1 c-0.3-0.3-0.6-0.4-1-0.3C4.3,2.7,1,7.1,1,12c0,6.1,4.9,11,11,11c4.9,0,9.3-3.3,10.6-8.1c0.1-0.3,0-0.7-0.3-1 C22.1,13.7,21.7,13.6,21.4,13.7z"/>
+            </svg>
+        </div>
+        
+        <header>
+            <h1>Subtitle Merger Tool</h1>
+            <p class="subtitle">Combine two subtitle files into a properly formatted bilingual subtitle file</p>
+        </header>
+        
+        <div class="content">
+            <div class="panel">
+                <h2 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    First Subtitle File (Text 1)
+                </h2>
+                <textarea id="subtitle1" placeholder="Paste your first subtitle file here...">2
+00:00:13,700 --> 00:00:16,540
+You sorry excuse for a captain!
+
+3
+00:00:16,540 --> 00:00:19,790
+I-I'm... I'm sorry.
+
+4
+00:00:19,790 --> 00:00:23,170
+You could've gotten the whole crew killed!</textarea>
+                <button class="example-btn" id="loadExample1">Load Example 1</button>
+            </div>
+            
+            <div class="panel">
+                <h2 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Second Subtitle File (Text 2)
+                </h2>
+                <textarea id="subtitle2" placeholder="Paste your second subtitle file here...">49
+00:02:49,820 --> 00:02:52,620
+¡No tienes madera para ser capitán!
+
+50
+00:02:52,780 --> 00:02:55,790
+Lo siento mucho…
+
+51
+00:02:55,950 --> 00:02:59,120
+¡Pusiste en peligro a tu tripulación!</textarea>
+                <button class="example-btn" id="loadExample2">Load Example 2</button>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button class="btn btn-primary" id="mergeBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                Merge Subtitles
+            </button>
+            <button class="btn btn-secondary" id="clearBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Clear All
+            </button>
+        </div>
+        
+        <div class="result-container">
+            <div class="result-header">
+                <h2 class="result-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Merged Result (Format OK)
+                </h2>
+                <button class="download-btn" id="downloadBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="18" height="18">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                </button>
+            </div>
+            <pre id="result">2
+00:00:13,700 --> 00:00:16,540
+¡No tienes madera para ser capitán!
+
+
+3
+00:00:16,540 --> 00:00:19,790
+Lo siento mucho…
+
+
+4
+00:00:19,790 --> 00:00:23,170
+¡Pusiste en peligro a tu tripulación!</pre>
+        </div>
+        
+        <div class="instructions">
+            <h2>How to Use This Tool</h2>
+            <ol>
+                <li>Paste your first subtitle file in the <span class="highlight">Text 1</span> field</li>
+                <li>Paste your second subtitle file in the <span class="highlight">Text 2</span> field</li>
+                <li>Click the <span class="highlight">Merge Subtitles</span> button</li>
+                <li>The merged result will appear in the result box</li>
+                <li>Click <span class="highlight">Download</span> to save the merged subtitle file</li>
+            </ol>
+            <p><strong>Note:</strong> This tool assumes both subtitle files have the same number of entries and matching timecodes.</p>
+        </div>
+        
+        <footer>
+            <p>Subtitle Merger Tool &copy; 2023 | Minimalist Design</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtitle1 = document.getElementById('subtitle1');
+            const subtitle2 = document.getElementById('subtitle2');
+            const result = document.getElementById('result');
+            const mergeBtn = document.getElementById('mergeBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const loadExample1 = document.getElementById('loadExample1');
+            const loadExample2 = document.getElementById('loadExample2');
+            const themeToggle = document.getElementById('themeToggle');
+            
+            // Example data
+            const example1 = `2
+00:00:13,700 --> 00:00:16,540
+You sorry excuse for a captain!
+
+3
+00:00:16,540 --> 00:00:19,790
+I-I'm... I'm sorry.
+
+4
+00:00:19,790 --> 00:00:23,170
+You could've gotten the whole crew killed!`;
+            
+            const example2 = `49
+00:02:49,820 --> 00:02:52,620
+¡No tienes madera para ser capitán!
+
+50
+00:02:52,780 --> 00:02:55,790
+Lo siento mucho…
+
+51
+00:02:55,950 --> 00:02:59,120
+¡Pusiste en peligro a tu tripulación!`;
+            
+            // Load example data
+            loadExample1.addEventListener('click', () => {
+                subtitle1.value = example1;
+            });
+            
+            loadExample2.addEventListener('click', () => {
+                subtitle2.value = example2;
+            });
+            
+            // Clear all fields
+            clearBtn.addEventListener('click', () => {
+                subtitle1.value = '';
+                subtitle2.value = '';
+                result.textContent = '';
+            });
+            
+            // Toggle dark mode
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+            });
+            
+            // Download result
+            downloadBtn.addEventListener('click', () => {
+                const content = result.textContent;
+                if (!content.trim()) {
+                    alert('No content to download');
+                    return;
+                }
+                
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'merged_subtitles.srt';
+                document.body.appendChild(a);
+                a.click();
+                
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+            });
+            
+            // Merge subtitles
+            mergeBtn.addEventListener('click', () => {
+                const text1 = subtitle1.value.trim();
+                const text2 = subtitle2.value.trim();
+                
+                if (!text1 || !text2) {
+                    alert('Please enter both subtitle files');
+                    return;
+                }
+                
+                try {
+                    const merged = mergeSubtitles(text1, text2);
+                    result.textContent = merged;
+                } catch (error) {
+                    result.textContent = `Error: ${error.message}`;
+                }
+            });
+            
+            // Function to merge subtitles
+            function mergeSubtitles(text1, text2) {
+                // Split into lines
+                const lines1 = text1.split('\n');
+                const lines2 = text2.split('\n');
+                
+                // Parse subtitles
+                const subtitles1 = parseSubtitles(lines1);
+                const subtitles2 = parseSubtitles(lines2);
+                
+                // Check if both have the same number of entries
+                if (subtitles1.length !== subtitles2.length) {
+                    throw new Error('Both subtitle files must have the same number of entries');
+                }
+                
+                // Merge subtitles
+                let merged = '';
+                for (let i = 0; i < subtitles1.length; i++) {
+                    const sub1 = subtitles1[i];
+                    const sub2 = subtitles2[i];
+                    
+                    // Use the timecode from the first subtitle
+                    merged += `${sub1.index}\n`;
+                    merged += `${sub1.timecode}\n`;
+                    merged += `${sub2.text}\n\n\n`;
+                }
+                
+                return merged.trim();
+            }
+            
+            // Function to parse subtitle text
+            function parseSubtitles(lines) {
+                const subtitles = [];
+                let i = 0;
+                
+                while (i < lines.length) {
+                    // Skip empty lines
+                    if (lines[i].trim() === '') {
+                        i++;
+                        continue;
+                    }
+                    
+                    // Get index
+                    const index = lines[i].trim();
+                    i++;
+                    
+                    // Get timecode
+                    if (i >= lines.length) break;
+                    const timecode = lines[i].trim();
+                    i++;
+                    
+                    // Get text (can be multiple lines)
+                    let text = '';
+                    while (i < lines.length && lines[i].trim() !== '') {
+                        if (text !== '') text += '\n';
+                        text += lines[i].trim();
+                        i++;
+                    }
+                    
+                    subtitles.push({
+                        index: index,
+                        timecode: timecode,
+                        text: text
+                    });
+                }
+                
+                return subtitles;
+            }
+            
+            // Initialize with example result
+            result.textContent = `2
+00:00:13,700 --> 00:00:16,540
+¡No tienes madera para ser capitán!
+
+
+3
+00:00:16,540 --> 00:00:19,790
+Lo siento mucho…
+
+
+4
+00:00:19,790 --> 00:00:23,170
+¡Pusiste en peligro a tu tripulación!`;
+        });
+    </script>
+</body>
+</html>
